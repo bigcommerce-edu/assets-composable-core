@@ -80,6 +80,8 @@ The starter codebase for your storefront already includes a basic API client for
 
 The function utilizes the store hash, channel ID, and storefront token from your config.
 
+The `server-only` import at the top of the file causes a build error if any Client Component imports this module, guaranteeing that the client (and the private token it uses) is never bundled into JavaScript sent to the browser. See [Preventing environment poisoning](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning) in the Next.js docs.
+
 Also note the use of the type variables (between angle brackets) in the various overloads of the function signature. These allow the calling context to pass in Typescript types describing the expected shape of any GraphQL variables being passed in, and the expected shape of the response.
 
 The function also supports a `customerToken` parameter, passing this in the `X-Bc-Customer-Access-Token` header if a value exists.
@@ -105,5 +107,11 @@ The final piece to examine in our survey of the app's starter architecture is th
 1. **Open** the file `components/header/index.tsx`. **Observe** the use of `getHeaderSettings` to fetch the required data.
 
 `Header`, like all components by default with the App Router architecture, is a [React Server Component](https://react.dev/reference/rsc/server-components). This means that the fetch being done with `getHeaderSettings` is performed securely at the server before frontend content is rendered, not in JavaScript in the user's browser.
+
+**Cache Components and uncached data**
+
+New Next.js projects enable the `cacheComponents` and `partialPrefetching` options in `next.config.ts` by default. The lab project removes these options, so every route renders dynamically at request time and the labs can focus on BigCommerce integration rather than caching strategy.
+
+With Cache Components enabled, a Server Component that awaits an uncached fetch, like the one in `getHeaderSettings`, can't complete during prerendering, so it must be wrapped in a `<Suspense>` boundary (or its data cached with `use cache`). See [Streaming uncached data](https://nextjs.org/docs/app/getting-started/caching#streaming-uncached-data) in the Next.js docs.
 
 2. **Open** the file `app/layout.tsx`. The component structure in this file applies to _all_ pages on the storefront and is where `Header` is placed.
